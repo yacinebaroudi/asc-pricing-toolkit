@@ -6,7 +6,7 @@ A reference checklist for implementing the three scripts in this pricing toolkit
 
 ## audit-from-csv
 
-**Purpose:** Compare exported ASC prices to your tier rules; identify territories that are off.
+**Purpose:** Compare exported ASC prices to your target prices; identify territories that are off.
 
 **Input:** Folder of CSVs (one per product), exported from ASC "Prices in places".
 
@@ -18,12 +18,9 @@ A reference checklist for implementing the three scripts in this pricing toolkit
   - Handle UTF-8 BOM
   - Handle commas in quoted fields
   - Map headers to columns (territory, currency, price, etc.)
-- [ ] Load tier rules
-  - Base prices per currency
-  - Multipliers per tier
-  - Territory → tier mapping
+- [ ] Load target prices
+  - Expected price per product/territory
 - [ ] For each row, compare actual price to expected
-  - Calculate expected = base × multiplier
   - Check if actual is within tolerance (e.g. ±10%)
   - Flag if not ending in .99 (or your psychological pricing rule)
 - [ ] Output results
@@ -79,7 +76,7 @@ A reference checklist for implementing the three scripts in this pricing toolkit
 
 #### Price selection
 - [ ] Find best .99 price within tolerance
-  - Primary: within 10% of tier expected
+  - Primary: within 10% of expected
   - Fallback: within 40%, but also 80–120% of current (no slashing/overcharging)
   - Last resort: any .99 within 80–120% of current
 - [ ] If no valid price found, write to failures file

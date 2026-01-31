@@ -4,7 +4,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 
-A practical guide to managing subscription prices across 175+ App Store territories programmatically—audit from CSV, normalize to .99 endings, handle pagination, tier tolerance, checkpoint resume, and failures files.
+A practical guide to managing subscription prices across 175+ App Store territories programmatically—audit from CSV, normalize to .99 endings, handle pagination, tolerance bands, checkpoint resume, and failures files.
 
 **Audience:** Developers who need to set or correct subscription prices in ASC for many territories without manual UI work.  
 **Requirements:** Node.js (or your preferred stack), App Store Connect API key (App Manager or Admin), exported "Prices in places" CSV from ASC.
@@ -14,7 +14,7 @@ A practical guide to managing subscription prices across 175+ App Store territor
 ## 1. Why programmatic?
 
 - **Scale:** N products × 175 territories = hundreds or thousands of price points. Manual UI is error-prone and slow.
-- **Consistency:** Tier-based pricing (e.g. 10% tolerance, .99 endings) is enforced in code.
+- **Consistency:** Pricing rules (e.g. tolerance bands, .99 endings) are enforced in code.
 - **Audit trail:** CSV export → audit report → fix report → failures file gives a clear record.
 - **Resume:** Long runs can time out; checkpoint files let you resume without redoing work.
 
@@ -32,7 +32,7 @@ report-non-49-99 (optional) → report-non-49-99.json  [who needs .99 normalizat
 fix-from-non-49-99 (API) → set prices; checkpoint + failures file
 ```
 
-- **Audit (no API):** Compare CSV to your tier/target rules; output a list of territories that are off.
+- **Audit (no API):** Compare CSV to your target prices; output a list of territories that are off.
 - **Report (optional):** Filter to "prices not ending in .99" (or your rule) for psychological pricing.
 - **Fix (API):** For each item in the report, fetch **all** price points for that territory (pagination), pick the best match within tolerance, set it via API. Save progress to a checkpoint; write failures to a file for manual fix.
 
@@ -44,13 +44,13 @@ fix-from-non-49-99 (API) → set prices; checkpoint + failures file
 
 Apple returns price points in pages (e.g. limit 200, `links.next`). **Always** follow pagination until you have the full list for that territory. "No price found" should never be due to missing pages—if you don't find a price, it's because no price in the grid meets your rules (tolerance, .99, etc.), not because you didn't fetch enough.
 
-### 3.2 Tier tolerance
+### 3.2 Tolerance bands
 
-Define an "expected" price per product/territory from your tier rules (e.g. base USD × multiplier × exchange). Only set a price if the **chosen** price is within ±X% of that expected (e.g. 10%). If you relax tolerance for stubborn territories, use a higher percentage (e.g. 25%) but still never set a price that would slash or overcharge vs **current** (e.g. require chosen price within 80–120% of current).
+Define an "expected" price per product/territory based on your pricing strategy. Only set a price if the **chosen** price is within ±X% of that expected (e.g. 10%). If you relax tolerance for stubborn territories, use a higher percentage (e.g. 25%) but still never set a price that would slash or overcharge vs **current** (e.g. require chosen price within 80–120% of current).
 
 ### 3.3 Safeguards against wrong prices
 
-- **Primary:** Chosen price within 10% of tier expected.
+- **Primary:** Chosen price within 10% of expected.
 - **Fallback:** If no .99 in 10%, try 40%—but if the chosen price would be < 85% or > 120% of **current**, reject it (no slashing/overcharging).
 - **Last resort:** Accept any .99 within 80–120% of current. If none, **do not set**; write to failures file for manual fix.
 - **Never** set a price and report "verified" when it's outside these bands.
@@ -94,7 +94,7 @@ Some territories are priced in a different currency than the country code sugges
 
 See [`examples/script-layout.md`](examples/script-layout.md) for an implementation checklist.
 
-**Config:** Subscription IDs per product, tier definitions (multipliers, territory lists), base prices per currency, tolerance %. Replace with your app's IDs and tier rules.
+**Config:** Subscription IDs per product, target prices per territory, tolerance %. Replace with your app's IDs and pricing rules.
 
 ---
 
@@ -128,7 +128,7 @@ node fix-from-non-49-99.js --execute --no-resume --no-cache
 
 - **49** product/territory pairs updated to a .99 price within tolerance.
 - **11** failed (no .99 in allowed band); written to `fix-non-49-99-failures.txt` for manual fix in ASC.
-- **1** skipped (desired price outside tier tolerance by design).
+- **1** skipped (desired price outside tolerance by design).
 
 ---
 
@@ -138,7 +138,7 @@ To use this approach in your project:
 
 1. **Define your subscription IDs** — Map each product (e.g. "Pro Monthly", "Plus Annual") to its ASC subscription ID.
 
-2. **Define your tier rules** — Base prices per currency, multipliers per tier, territory lists per tier.
+2. **Define your target prices** — Expected price per product/territory based on your pricing strategy.
 
 3. **Set up ASC API key** — Create an API key in App Store Connect with App Manager or Admin role. You'll need:
    - Issuer ID
