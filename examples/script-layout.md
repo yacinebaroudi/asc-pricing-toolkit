@@ -4,7 +4,7 @@ A reference checklist for implementing the three scripts in this pricing toolkit
 
 ---
 
-## audit-from-csv
+## 1-audit
 
 **Purpose:** Compare exported ASC prices to your target prices; identify territories that are off.
 
@@ -29,13 +29,13 @@ A reference checklist for implementing the three scripts in this pricing toolkit
 
 ---
 
-## report-non-49-99
+## 2-report
 
 **Purpose:** Filter audit results to only those needing .99 normalization.
 
 **Input:** `audit-report.json` from previous step.
 
-**Output:** `report-non-49-99.json` + `report-non-49-99.txt`.
+**Output:** `price-report.json` + `price-report.txt`.
 
 ### Implementation checklist
 
@@ -47,11 +47,11 @@ A reference checklist for implementing the three scripts in this pricing toolkit
 
 ---
 
-## fix-from-non-49-99
+## 3-fix
 
 **Purpose:** Set correct prices via ASC API for entries in the report.
 
-**Input:** `report-non-49-99.json`.
+**Input:** `price-report.json`.
 
 **Output:** Checkpoint file + failures file.
 

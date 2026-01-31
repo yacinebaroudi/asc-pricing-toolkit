@@ -25,11 +25,11 @@ A practical guide to managing subscription prices across 175+ App Store territor
 ```
 Export "Prices in places" (CSV) from ASC
          ↓
-audit-from-csv  (no API) → audit-report.json
+1-audit  (no API) → audit-report.json
          ↓
-report-non-49-99 (optional) → report-non-49-99.json  [who needs .99 normalization?]
+2-report (optional) → price-report.json  [who needs .99 normalization?]
          ↓
-fix-from-non-49-99 (API) → set prices; checkpoint + failures file
+3-fix (API) → set prices; checkpoint + failures file
 ```
 
 - **Audit (no API):** Compare CSV to your target prices; output a list of territories that are off.
@@ -88,9 +88,9 @@ Some territories are priced in a different currency than the country code sugges
 
 | Script | Input | Output | API? |
 |--------|--------|--------|------|
-| audit-from-csv | Folder of CSVs (one per product) | audit-report.json, .txt | No |
-| report-non-49-99 | audit-report.json | report-non-49-99.json, .txt | No |
-| fix-from-non-49-99 | report-non-49-99.json | Checkpoint + failures file | Yes |
+| 1-audit | Folder of CSVs (one per product) | audit-report.json, .txt | No |
+| 2-report | audit-report.json | price-report.json, .txt | No |
+| 3-fix | price-report.json | Checkpoint + failures file | Yes |
 
 See [`examples/script-layout.md`](examples/script-layout.md) for an implementation checklist.
 
@@ -104,22 +104,22 @@ See [`examples/script-layout.md`](examples/script-layout.md) for an implementati
 # 1. Export "Prices in places" from ASC (per product), save CSVs to a folder.
 
 # 2. Audit (no API)
-node audit-from-csv.js "/path/to/CSV/folder"
+node 1-audit.js "/path/to/CSV/folder"
 
 # 3. Report who needs .99 normalization
-node report-non-49-99.js
+node 2-report.js
 
 # 4. Fix – dry run
-node fix-from-non-49-99.js --dry-run
+node 3-fix.js --dry-run
 
 # 5. Fix – execute (resume from checkpoint if present)
-node fix-from-non-49-99.js --execute --no-resume
+node 3-fix.js --execute --no-resume
 
 # Optional: relax tolerance for remaining skips
-node fix-from-non-49-99.js --execute --relax-tolerance=25
+node 3-fix.js --execute --relax-tolerance=25
 
 # Optional: bypass cache (fresh API data)
-node fix-from-non-49-99.js --execute --no-resume --no-cache
+node 3-fix.js --execute --no-resume --no-cache
 ```
 
 ---
@@ -127,7 +127,7 @@ node fix-from-non-49-99.js --execute --no-resume --no-cache
 ## 7. Result (example)
 
 - **49** product/territory pairs updated to a .99 price within tolerance.
-- **11** failed (no .99 in allowed band); written to `fix-non-49-99-failures.txt` for manual fix in ASC.
+- **11** failed (no .99 in allowed band); written to `failures.txt` for manual fix in ASC.
 - **1** skipped (desired price outside tolerance by design).
 
 ---
