@@ -136,7 +136,7 @@ node 3-fix.js --execute --no-resume --no-cache
 
 To use this approach in your project:
 
-1. **Define your subscription IDs** — Map each product (e.g. "Pro Monthly", "Plus Annual") to its ASC subscription ID.
+1. **Define your subscription IDs** — Map each product to its ASC subscription ID.
 
 2. **Define your target prices** — Expected price per product/territory based on your pricing strategy.
 
